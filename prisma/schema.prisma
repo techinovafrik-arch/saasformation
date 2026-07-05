@@ -1,0 +1,142 @@
+// Schéma de base de données PostgreSQL — TechInovaLearnHub
+// Généré via `npm run db:generate` depuis la racine du projet.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  FORMATEUR
+  APPRENANT
+}
+
+enum StatutCours {
+  BROUILLON
+  PUBLIE
+  ARCHIVE
+}
+
+enum StatutInscription {
+  EN_ATTENTE
+  ACTIVE
+  TERMINEE
+  ANNULEE
+}
+
+enum PaymentProvider {
+  CINETPAY
+  PAYDUNYA
+  STRIPE
+}
+
+enum StatutPaiement {
+  EN_ATTENTE
+  REUSSI
+  ECHOUE
+  REMBOURSE
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  nom          String
+  prenom       String
+  role         Role     @default(APPRENANT)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  coursCrees   Cours[]       // Cours dont cet utilisateur est le formateur.
+  inscriptions Inscription[] // Inscriptions en tant qu'apprenant.
+  certificats  Certificat[]  // Certificats obtenus en tant qu'apprenant.
+
+  @@map("users")
+}
+
+model Cours {
+  id          String      @id @default(uuid())
+  titre       String
+  description String      @db.Text
+  // Prix en FCFA (montant entier, pas de sous-unité décimale utilisée localement).
+  prix        Int
+  categorie   String
+  imageUrl    String?
+  formateurId String
+  formateur   User        @relation(fields: [formateurId], references: [id])
+  statut      StatutCours @default(BROUILLON)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  modules      Module[]
+  inscriptions Inscription[]
+  certificats  Certificat[]
+
+  @@map("cours")
+}
+
+model Module {
+  id        String   @id @default(uuid())
+  coursId   String
+  cours     Cours    @relation(fields: [coursId], references: [id])
+  titre     String
+  ordre     Int
+  // Identifiant/URL de la vidéo hébergée sur Bunny Stream.
+  videoUrl  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([coursId, ordre])
+  @@map("modules")
+}
+
+model Inscription {
+  id               String            @id @default(uuid())
+  apprenantId      String
+  apprenant        User              @relation(fields: [apprenantId], references: [id])
+  coursId          String
+  cours            Cours             @relation(fields: [coursId], references: [id])
+  statut           StatutInscription @default(EN_ATTENTE)
+  dateInscription  DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  paiements Paiement[]
+
+  @@unique([apprenantId, coursId])
+  @@map("inscriptions")
+}
+
+model Paiement {
+  id            String           @id @default(uuid())
+  inscriptionId String
+  inscription   Inscription      @relation(fields: [inscriptionId], references: [id])
+  // Identifiant de transaction envoyé au provider, utilisé pour réconcilier le webhook.
+  reference     String           @unique
+  montant       Decimal          @db.Decimal(12, 2)
+  // Code devise ISO 4217 : XOF (FCFA) pour le rail local, EUR/USD via Stripe pour l'international.
+  devise        String           @default("XOF")
+  provider      PaymentProvider
+  statut        StatutPaiement   @default(EN_ATTENTE)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@map("paiements")
+}
+
+model Certificat {
+  id            String   @id @default(uuid())
+  apprenantId   String
+  apprenant     User     @relation(fields: [apprenantId], references: [id])
+  coursId       String
+  cours         Cours    @relation(fields: [coursId], references: [id])
+  dateEmission  DateTime @default(now())
+
+  @@unique([apprenantId, coursId])
+  @@map("certificats")
+}
