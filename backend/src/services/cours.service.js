@@ -35,6 +35,15 @@ export async function getPublishedCoursDetail(id) {
   return cours
 }
 
+// Espace formateur : tous ses cours quel que soit le statut (brouillon/publié/archivé).
+export async function listCoursFormateur(formateurId) {
+  return prisma.cours.findMany({
+    where: { formateurId },
+    orderBy: { createdAt: 'desc' },
+    include: { _count: { select: { inscriptions: true } } },
+  })
+}
+
 // Récupération interne (sans filtre de statut) pour les vérifications de propriété.
 export async function findCoursOrThrow(id) {
   const cours = await prisma.cours.findUnique({ where: { id } })

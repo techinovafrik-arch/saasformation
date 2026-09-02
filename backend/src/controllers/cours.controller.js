@@ -13,6 +13,11 @@ export async function detail(req, res) {
   res.json(cours)
 }
 
+export async function mesCoursFormateur(req, res) {
+  const cours = await coursService.listCoursFormateur(req.user.id)
+  res.json({ data: cours })
+}
+
 export async function create(req, res) {
   const cours = await coursService.createCours(req.user.id, req.body)
   res.status(201).json(cours)
