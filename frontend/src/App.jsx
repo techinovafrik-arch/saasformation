@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom'
 import { PrivateRoute } from './components/PrivateRoute'
+import PublicLayout from './components/layout/PublicLayout'
 import DashboardLayout from './components/layout/DashboardLayout'
 import Landing from './pages/Landing'
 import Connexion from './pages/Connexion'
@@ -17,11 +18,13 @@ function App() {
   return (
     <div className="min-h-screen bg-white">
       <Routes>
-        <Route path="/" element={<Landing />} />
-        <Route path="/connexion" element={<Connexion />} />
-        <Route path="/inscription" element={<Inscription />} />
-        <Route path="/catalogue" element={<Catalogue />} />
-        <Route path="/cours/:id" element={<CoursDetail />} />
+        <Route element={<PublicLayout />}>
+          <Route path="/" element={<Landing />} />
+          <Route path="/connexion" element={<Connexion />} />
+          <Route path="/inscription" element={<Inscription />} />
+          <Route path="/catalogue" element={<Catalogue />} />
+          <Route path="/cours/:id" element={<CoursDetail />} />
+        </Route>
 
         <Route path="/dashboard" element={<PrivateRoute allowedRoles={TOUS_LES_ROLES} />}>
           <Route element={<DashboardLayout />}>
