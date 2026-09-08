@@ -7,6 +7,8 @@ import Connexion from './pages/Connexion'
 import Inscription from './pages/Inscription'
 import Catalogue from './pages/Catalogue'
 import CoursDetail from './pages/CoursDetail'
+import Blog from './pages/Blog'
+import Contact from './pages/Contact'
 import DashboardHome from './pages/dashboard/DashboardHome'
 import MesCours from './pages/dashboard/MesCours'
 import FormateurCours from './pages/dashboard/FormateurCours'
@@ -24,6 +26,8 @@ function App() {
           <Route path="/inscription" element={<Inscription />} />
           <Route path="/catalogue" element={<Catalogue />} />
           <Route path="/cours/:id" element={<CoursDetail />} />
+          <Route path="/blog" element={<Blog />} />
+          <Route path="/contact" element={<Contact />} />
         </Route>
 
         <Route path="/dashboard" element={<PrivateRoute allowedRoles={TOUS_LES_ROLES} />}>

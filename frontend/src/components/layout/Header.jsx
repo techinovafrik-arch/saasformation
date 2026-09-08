@@ -3,11 +3,13 @@ import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 
 // Liens communs à tout le public (non connecté ou connecté) : uniquement des routes
-// qui existent réellement dans l'app, pas de lien mort (pas de "Formateurs"/"Blog"/
-// "Contact" tant que ces pages n'existent pas).
+// qui existent réellement dans l'app, pas de lien mort (pas de "Formateurs" tant que
+// cette page n'existe pas).
 const LIENS_PUBLICS = [
   { to: '/', label: 'Accueil', end: true },
   { to: '/catalogue', label: 'Formations' },
+  { to: '/blog', label: 'Blog' },
+  { to: '/contact', label: 'Contact' },
 ]
 
 function navLinkClasses({ isActive }) {
