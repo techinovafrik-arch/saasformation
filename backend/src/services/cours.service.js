@@ -14,6 +14,7 @@ export async function listPublishedCours({ page, limit, categorie }) {
       skip: (page - 1) * limit,
       take: limit,
       orderBy: { createdAt: 'desc' },
+      include: { formateur: { select: { nom: true, prenom: true } } },
     }),
     prisma.cours.count({ where }),
   ])
